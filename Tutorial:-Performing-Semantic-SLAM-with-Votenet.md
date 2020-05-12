@@ -270,7 +270,24 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
 ## Part V: Comprehensively Evaluating Performance with BenchBot Power Tools
 
-TODO
+At this point, we have a solution to the semantic SLAM task, that uses passive robot actuation and ground-truth localisation. We can run it on different environments as we please, gather results for each of these environments, then run `benchbot_eval` with all of these results to produce a summary score. 
+
+This involves a lot of monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, and this is no exception. We can use a single script, `benchbot_batch`, to do all of the above in one step. If you are still running `benchbot_run`, please make sure to kill it at this point with CTRL^c. To automatically run our semantic SLAM solution over two environments, then score the results on completion:
+```
+u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --score-results --native python3 ~/my_semantic_slam/my_semantic_slam
+```
+
+The `benchbot_batch` script includes a number of options for customising the automated run, which can be viewed with `benchbot_batch --help`. We finish with another couple of examples of using `benchbot_batch` to explore the performance of your algorithm:
+
+- Naming your results with the 'my_semantic_slam' prefix, and saving a ZIP archive containing all results:
+    ```
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --prefix my_semantic_slam --zip --native python3 ~/my_semantic_slam/my_semantic_slam
+    ```
+- Using a pre-defined environment batch from [benchbot_batches](https://github.com/roboticvisionorg/benchbot_batches) to produce a summary of our examples performance:
+    ```
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-file ~/benchbot/batches/develop/sslam_passive_gt --score-results --native python3 ~/my_semantic_slam/my_semantic_slam
+    ```
+    TODO
 
 ## Part VI: ... over to you!
 
