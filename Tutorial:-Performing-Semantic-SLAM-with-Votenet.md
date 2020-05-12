@@ -4,7 +4,7 @@ In this tutorial, we will create a solution for Semantic SLAM that uses passive 
 
 At the end, your solution will be able to produce an object-based semantic map (like the one shown below) for any environment available in the BenchBot software stack.
 
-TODO
+![Sample object-based semantic map](./res/objmap_semantic_slam.png)
 
 The completed solution is available as the "semantic_slam_attempt" example in [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples).
 
