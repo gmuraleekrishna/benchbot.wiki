@@ -154,11 +154,11 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     ```
     Compile the CUDA layers for PointNet++:
     ```
-    u@pc:~/votenet$ cd pointnet2 && python3 setup.py install
+    u@pc:~/votenet$ cd pointnet2 && sudo python3 setup.py install
     ```
     Install Votenet dependencies:
     ```
-    u@pc:~$ pip3 install pip install matplotlib opencv-python plyfile 'trimesh>=2.35.39,<2.35.40' 'networkx>=2.2,<2.3'
+    u@pc:~$ pip3 install matplotlib opencv-python plyfile 'trimesh>=2.35.39,<2.35.40' 'networkx>=2.2,<2.3'
 
     ```
     Download a pre-trained model, and extract to `./demo_files`
@@ -168,7 +168,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     ```
 2. After each step, the BenchBot API returns a set of observations described in the [BenchBot API documentation](https://github.com/RoboticVisionOrg/benchbot_api#observation-channels). We need to use the RGB images, depth images, and various poses in the observations to create a 3D point cloud for Votenet. Votenet also needs to be configured for our detections, initialised, and be called with data in its expected format. All of these are quite involved, and mostly specific to using Votenet as a detector, so we will not discuss them in detail in this tutorial.
 
-    Instead, we will use the helper functions provided by the `benchbot_votenet.py` script from the [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples). Add the script into our project folder:
+    Instead, we will use the helper functions provided by the `votenet_benchbot.py` script from the [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples). Add the script into our project folder:
     ```
     u@pc:~/my_semantic_slam$ wget https://raw.githubusercontent.com/RoboticVisionOrg/benchbot_examples/master/semantic_slam_attempt/votenet_benchbot.py
     ```
@@ -181,15 +181,15 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     ...
     ```
 
-3. Now we will edit our `Agent` to use the detector to get some detections for the current frame, and print what objects were found to the console:
+3. Now edit your `Agent` to get some detections for the current frame using the detector, and print what objects were found to the console:
     ```python
     # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import ActionResult, Agent, BenchBot
-    from benchbot_votent import votenet_build, votenet_detection  # new imports!
+    from votenet_benchbot import votenet_build, votenet_detection  # new imports!
 
     class MyAgent(Agent):
-        def __init__:
+        def __init__(self):
             self._votenet = votenet_build()
 
         def is_done(self, action_result):
@@ -198,7 +198,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
         def pick_action(self, observations, action_list):
             results = votenet_detection(self._votenet, observations)
             print("Detected %d objects in the frame: %s" % 
-                  (len(results), ",".join(r['class'] for r in results))
+                  (len(results), ",".join(r['class'] for r in results)))
             return 'move_next', {}
 
         def save_result(self, filename, empty_results, empty_object_fn):
@@ -208,7 +208,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
         print("Welcome to my Semantic SLAM solution!")
         BenchBot(agent=MyAgent()).run()
     ```
-    Run the new script, and watch your agent print out the objects it detects. All from adding "some" helper functions and a couple of lines to our agent! 
+    Run the new script, and watch your agent print out the objects it detects (note: the detector internally will report more objects than received, as the detections are filtered to match our class list). All this is achieved simply from adding "some" helper functions and a couple of lines to our agent! 
 
     TODO
 
@@ -223,10 +223,10 @@ Now we have a robot that can drive through an environment trajectory, and detect
     # ~/my_semantic_slam/my_semantic_slam.py
 
     ...
-    from benchbot_votent import votenet_build, votenet_detection, votenet_nms  # new import!
+    from votenet_benchbot import votenet_build, votenet_detection, votenet_nms  # new import!
 
     class MyAgent(Agent):
-        def __init__:
+        def __init__(self):
             self._votenet = votenet_build()
             self._raw_results = []
 
@@ -236,7 +236,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
         def pick_action(self, observations, action_list):
             results = votenet_detection(self._votenet, observations)
             print("Detected %d objects in the frame: %s" % 
-                  (len(results), ",".join(r['class'] for r in results))
+                  (len(results), ",".join(r['class'] for r in results)))
             self._raw_results.append(results)
             return 'move_next', {}
 
