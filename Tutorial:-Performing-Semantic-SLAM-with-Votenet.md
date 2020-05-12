@@ -291,4 +291,6 @@ The `benchbot_batch` script includes a number of options for customising the aut
 
 ## Part VI: ... over to you!
 
-TODO
+That's it; congratulations on making it to the end of our BenchBot tutorial! We have created a solution to the Semantic SLAM problem from scratch, and evaluated its performance over a range of 3D simulated environments. 
+
+We have achieved a performance of TODO, but there are plenty of ways to do better (different detectors, detector tuning, smarter map creation algorithms, etc.). And that's not even including novel research in the Scene Understanding research space. We are excited to see what breakthroughs you can achieve using BenchBot as your aid!
