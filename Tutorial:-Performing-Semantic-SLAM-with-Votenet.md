@@ -159,7 +159,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     ```
 2. After each step, the BenchBot API returns a set of observations described in the [BenchBot API documentation](https://github.com/RoboticVisionOrg/benchbot_api#observation-channels). We need to use the RGB images, depth images, and various poses in the observations to create a 3D point cloud for Votenet. Votenet also needs to be configured for our detections, initialised, and be called with data in its expected format. All of these are quite involved, and mostly specific to using Votenet as a detector, so we will not discuss them in detail in this tutorial.
 
-    Instead, we will use the helper functions provided by the `benchbot_votenet.py` script from the BenchBot examples. Add the script into our project folder:
+    Instead, we will use the helper functions provided by the `benchbot_votenet.py` script from the [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples). Add the script into our project folder:
     ```
     u@pc:~/my_semantic_slam$ wget https://raw.githubusercontent.com/RoboticVisionOrg/benchbot_examples/master/semantic_slam_attempt/votenet_benchbot.py
     ```
@@ -204,5 +204,74 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     TODO
 
 ## Part IV: Creating an Object-based Semantic Map from Detections
+
+Now we have a robot that can drive through an environment trajectory, and detect visible objects at each step along the way. There is one part remaining: combining the detections over the trajectory into a final object-based semantic map.
+
+1. There are many strategies for how to combine a series of detections into a final map. Some of the variation in strategies includes whether amalgamation is done as a batch at the end or iteratively throughout the trajectory, criteria for treating multiple detections as a single object, and algorithms for computing the final bounding box. This is an area where better approaches could significantly improve the performance of your submission!
+
+    In this tutorial we use a very simple approach provided by the `votenet_nms()` function in `votenet_benchbot.py`. The approach evaluates all detections as a batch at the end of the trajectory. It removes all detections detected as duplicates based on two basic IOU thresholds: a lower value for detections of the same class, and a higher value for detections of a different object class. Edit the `save_result()` method for your agent to save all detections, and use the `votenet_nms()` method when saving results:
+    ```python
+    # ~/my_semantic_slam/my_semantic_slam
+
+    ...
+    from benchbot_votent import votenet_build, votenet_detection, votenet_nms  # new import!
+
+    class MyAgent(Agent):
+        def __init__:
+            self._votenet = votenet_build()
+            self._raw_results = []
+
+        def is_done(self, action_result):
+            return action_result != ActionResult.SUCCESS
+
+        def pick_action(self, observations, action_list):
+            results = votenet_detection(self._votenet, observations)
+            print("Detected %d objects in the frame: %s" % 
+                  (len(results), ",".join(r['class'] for r in results))
+            self._raw_results.append(results)
+            return 'move_next', {}
+
+        def save_result(self, filename, empty_results, empty_object_fn):
+            votenet_nms(self._raw_results, self._votenet)
+            pass  # No results to save yet
+    ...
+    ```
+
+2. Now that we are creating some results, we need to save them. The `save_result()` function of your `Agent` provides a number of arguments to make saving results easy. The first is the `filename` to save your results. If you save your results at this location, a number of tools in the BenchBot software stack can automate evaluation, renaming, zipping, etc. (as we will see in the next step). The next we will use is `empty_results` which is a results dictionary already pre-populated with everything required in a results file except for your object-based semantic map. All you need to do is add your objects list to the `'objects'` field, and write the dict at the requested location.
+
+    Adjust the `save_result()` method in your agent to do these two things:
+    ```python
+    # ~/my_semantic_slam/my_semantic_slam
+
+    ...
+    class MyAgent(Agent):
+        ...
+        def save_result(self, filename, empty_results, empty_object_fn):
+            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet)
+            with open(filename, 'w') as f:
+                json.dump(empty_results, f)
+    ...
+    ```
+    Run your script, and it should go through the trajectory as it did at the end of the previous, but there will be a new results file saved at `/tmp/benchbot_result` (the value of `filename` provided to in the `save_result()` function). To see how your algorithm performed, evaluate the results using the `benchbot_eval` script:
+    ```
+    u@pc:~$ benchbot_eval /tmp/benchbot_result
+    ```
+    Further details on the evaluation scoring system can be found in the [benchbot_eval README](https://github.com/roboticvisionorg/benchbot_eval).
+
+3. Manually evaluating your results after every submission quickly becomes tiresome, especially when rapidly developing your algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
+    ```
+    u@pc:~$ benchbot_submit --evalute-results --native python3 ~/my_semantic_slam/my_semantic_slam
+    ```
+    You can also easily save a copy of your results at a more convenient location:
+    ```
+    u@pc:~$ benchbot_submit --evalute-results --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam
+    ```
+    Note: these commands rely on you saving your results at the location provided by `filename`. The commands won't work if you save elsewhere as they have no way of knowing where the results were saved.
+
+## Part V: Comprehensively Evaluating Performance with BenchBot Power Tools
+
+TODO
+
+## Part VI: ... over to you!
 
 TODO
