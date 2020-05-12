@@ -109,7 +109,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     Run the script, and watch the robot run through the entire environment. You can even try running it against other environments if you wish by tweaking the `benchbot_run` command.
 
-4. We could continue manually building up our control logic for the semantic slam task, or follow the [OpenAI gym style](https://gym.openai.com/), but writing these same loops over and over often becomes repetitive. The BenchBot API includes an `Agent` class for formalising your 'agent' that solves the task, and a `BenchBot.run()` method executing your agent. So let's refactor the script to use these constructs:
+4. We could continue manually building up our control logic for the semantic slam task, or follow the [OpenAI gym style](https://gym.openai.com/), but writing these same loops over and over often becomes repetitive. The BenchBot API includes an `Agent` class for formalising your 'agent' that solves the task, and a `BenchBot.run()` method for executing your agent. So let's refactor the script to use these constructs:
     ```python
     # ~/my_semantic_slam/my_semantic_slam
 
@@ -133,7 +133,75 @@ Now that we have a working installation of the BenchBot software stack, and have
 
 ## Part III: Using [Votenet](https://github.com/facebookresearch/votenet) for Object Detection
 
-TODO
+Votenet is a detector produced by the Facebook research group which produces 3D object detections from point clouds. In this section of the tutorial we will use Votenet to detect objects directly in the observations provided by the BenchBot API.
+
+1. Install Votenet on your system (the latest instructions can be found [here](https://github.com/facebookresearch/votenet#installation)). Start by cloning the repository:
+    ```
+    u@pc:~$ git clone https://github.com/facebookresearch/votenet && cd votenet
+    ```
+    Install pytorch (note: a version earlier than 1.5.0 is currently needed due to [this issue](https://github.com/facebookresearch/votenet/issues/83)), and tensorflow:
+    ```
+    u@pc:~$ pip3 install 'torch<1.5.0' torchvision tensorflow
+    ```
+    Compile the CUDA layers for PointNet++:
+    ```
+    u@pc:~/votenet$ cd pointnet2 && python3 setup.py install
+    ```
+    Install Votenet dependencies:
+    ```
+    u@pc:~$ pip3 install pip install matplotlib opencv-python plyfile 'trimesh>=2.35.39,<2.35.40' 'networkx>=2.2,<2.3'
+
+    ```
+    Download a pre-trained model, and extract to `./demo_files`
+    ```
+    u@pc:~/votenet$ wget "https://drive.google.com/uc?export=download&id=1oem0w5y5pjo2whBhAqTtuaYuyBu1OG8l" \
+                        -O demo_files.zip && unzip demo_files.zip && rm demo_files.zip
+    ```
+2. After each step, the BenchBot API returns a set of observations described in the [BenchBot API documentation](https://github.com/RoboticVisionOrg/benchbot_api#observation-channels). We need to use the RGB images, depth images, and various poses in the observations to create a 3D point cloud for Votenet. Votenet also needs to be configured for our detections, initialised, and be called with data in its expected format. All of these are quite involved, and mostly specific to using Votenet as a detector, so we will not discuss them in detail in this tutorial.
+
+    Instead, we will use the helper functions provided by the `benchbot_votenet.py` script from the BenchBot examples. Add the script into our project folder:
+    ```
+    u@pc:~/my_semantic_slam$ wget https://raw.githubusercontent.com/RoboticVisionOrg/benchbot_examples/master/semantic_slam_attempt/votenet_benchbot.py
+    ```
+    Edit the `ROOT_DIR` declaration at the top of the script to point to where you installed Votenet. Based on what we did above, this will be the required edit:
+    ```python
+    # ~/my_semantic_slam/votenet_benchbot.py
+    
+    ...
+    ROOT_DIR = os.path.expanduser('~/votenet')  # Edit this line!
+    ...
+    ```
+
+3. Now we will edit our `Agent` to use the detector to get some detections for the current frame, and print what objects were found to the console:
+    ```python
+    # ~/my_semantic_slam/my_semantic_slam
+
+    from benchbot_api import ActionResult, Agent, BenchBot
+    from benchbot_votent import votenet_build, votenet_detection  # new imports!
+
+    class MyAgent(Agent):
+        def __init__:
+            self._votenet = votenet_build()
+
+        def is_done(self, action_result):
+            return action_result != ActionResult.SUCCESS
+
+        def pick_action(self, observations, action_list):
+            results = votenet_detection(self._votenet, observations)
+            print("Detected %d objects in the frame: %s" % 
+                  (len(results), ",".join(r['class'] for r in results))
+            return 'move_next', {}
+
+        def save_result(self, filename, empty_results, empty_object_fn):
+            pass  # No results to save yet
+    
+    if __name__ == '__main__':
+        print("Welcome to my Semantic SLAM solution!")
+        BenchBot(agent=MyAgent()).run()
+    ```
+    Run the new script, and watch your agent print out the objects it detects. All from adding "some" helper functions and a couple of lines to our agent! 
+
+    TODO
 
 ## Part IV: Creating an Object-based Semantic Map from Detections
 
