@@ -10,7 +10,7 @@ The completed solution is available as the "semantic_slam_attempt" example in [B
 
 ## Part I: Setting up your Environment
 
-Run through the installation and getting started steps from the [BenchBot software stack README](https://github.com/RoboticVisionOrg/benchbot). BLAH:
+Run through the installation and getting started steps from the [BenchBot software stack README](https://github.com/RoboticVisionOrg/benchbot). The important milestones in the process are highlighted below:
 
 1. Clone the BenchBot software stack repository and install the software: 
     ```
@@ -24,7 +24,7 @@ Run through the installation and getting started steps from the [BenchBot softwa
     ```
     u@pc:~$ benchbot_run --env miniroom:1 --task semantic_slam:passive:ground_truth
     ```
-    (remember to use the `-f` flag if you would like to skip the initial check for environments when running environments). At this point, you should see something like the screen below:
+    (remember to use the `-f` flag if you would like to skip the initial check for updates when running the system). At this point, you should see something like the screen below:
     TODO
 
 3. Lastly, confirm your submissions can interact with the simulator by using one of the [examples](https://github.com/roboticvisionorg/benchbot_examples) installed with the software stack (run this script in a separate terminal to `benchbot_run` from above):
@@ -44,9 +44,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     u@pc:~$ mkdir my_semantic_slam && cd my_semantic_slam
     ```
-    Then, create a new 'Hello World' style python script called `my_semantic_slam` for our solution:
+    Then, create a new 'Hello World' style python script called `my_semantic_slam.py` for our solution:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
     
     if __name__ == '__main__':
         print("Welcome to my Semantic SLAM solution!")
@@ -56,7 +56,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     u@pc:~$ benchbot_run --env miniroom:1 --task semantic_slam:passive:ground_truth
     ```
     ```
-    u@pc:~$ benchbot_submit --native python3 ~/my_semantic_slam/my_semantic_slam
+    u@pc:~$ benchbot_submit --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     (note: a shebang with an executable script can be used instead of explicitly run the script with `python3`). As shown below, the script exits immediately after printing the string.
 
@@ -64,7 +64,7 @@ Now that we have a working installation of the BenchBot software stack, and have
 
     Adjust our 'Hello World' script from above to attach to the running BenchBot instance using the API:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import BenchBot
     
@@ -76,7 +76,7 @@ Now that we have a working installation of the BenchBot software stack, and have
 
     Next, adjust the script to run through 5 steps before quitting:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import BenchBot
     
@@ -94,7 +94,7 @@ Now that we have a working installation of the BenchBot software stack, and have
 
 3. We will next use the `result` returned by the `BenchBot.step()` function to drive the robot through every pose in the trajectory, exiting when done. The `result` (described [here](https://github.com/RoboticVisionOrg/benchbot_api#using-the-api-to-communicate-with-a-robot)) can either be `SUCCESS`, `FINISHED`, or `COLLISION`. Adjust the script to perform `'move_next'` steps while the result is `SUCCESS`:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import ActionResult, BenchBot
     
@@ -111,7 +111,7 @@ Now that we have a working installation of the BenchBot software stack, and have
 
 4. We could continue manually building up our control logic for the semantic slam task, or follow the [OpenAI gym style](https://gym.openai.com/), but writing these same loops over and over often becomes repetitive. The BenchBot API includes an `Agent` class for formalising your 'agent' that solves the task, and a `BenchBot.run()` method for executing your agent. So let's refactor the script to use these constructs:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import ActionResult, Agent, BenchBot
 
@@ -174,7 +174,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
 
 3. Now we will edit our `Agent` to use the detector to get some detections for the current frame, and print what objects were found to the console:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     from benchbot_api import ActionResult, Agent, BenchBot
     from benchbot_votent import votenet_build, votenet_detection  # new imports!
@@ -211,7 +211,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
     In this tutorial we use a very simple approach provided by the `votenet_nms()` function in `votenet_benchbot.py`. The approach evaluates all detections as a batch at the end of the trajectory. It removes all detections detected as duplicates based on two basic IOU thresholds: a lower value for detections of the same class, and a higher value for detections of a different object class. Edit the `save_result()` method for your agent to save all detections, and use the `votenet_nms()` method when saving results:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     ...
     from benchbot_votent import votenet_build, votenet_detection, votenet_nms  # new import!
@@ -241,7 +241,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
     Adjust the `save_result()` method in your agent to do these two things:
     ```python
-    # ~/my_semantic_slam/my_semantic_slam
+    # ~/my_semantic_slam/my_semantic_slam.py
 
     ...
     class MyAgent(Agent):
@@ -260,11 +260,11 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
 3. Manually evaluating your results after every submission quickly becomes tiresome, especially when rapidly developing your algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
     ```
-    u@pc:~$ benchbot_submit --evalute-results --native python3 ~/my_semantic_slam/my_semantic_slam
+    u@pc:~$ benchbot_submit --evalute-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     You can also easily save a copy of your results at a more convenient location:
     ```
-    u@pc:~$ benchbot_submit --evalute-results --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam
+    u@pc:~$ benchbot_submit --evalute-results --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     Note: these commands rely on you saving your results at the location provided by `filename`. The commands won't work if you save elsewhere as they have no way of knowing where the results were saved.
 
@@ -274,18 +274,18 @@ At this point, we have a solution to the semantic SLAM task, that uses passive r
 
 This involves a lot of monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, and this is no exception. We can use a single script, `benchbot_batch`, to do all of the above in one step. If you are still running `benchbot_run`, please make sure to kill it at this point with CTRL^c. To automatically run our semantic SLAM solution over two environments, then score the results on completion:
 ```
-u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --score-results --native python3 ~/my_semantic_slam/my_semantic_slam
+u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
 ```
 
 The `benchbot_batch` script includes a number of options for customising the automated run, which can be viewed with `benchbot_batch --help`. We finish with another couple of examples of using `benchbot_batch` to explore the performance of your algorithm:
 
 - Naming your results with the 'my_semantic_slam' prefix, and saving a ZIP archive containing all results:
     ```
-    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --prefix my_semantic_slam --zip --native python3 ~/my_semantic_slam/my_semantic_slam
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --prefix my_semantic_slam --zip --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
 - Using a pre-defined environment batch from [benchbot_batches](https://github.com/roboticvisionorg/benchbot_batches) to produce a summary of our examples performance:
     ```
-    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-file ~/benchbot/batches/develop/sslam_passive_gt --score-results --native python3 ~/my_semantic_slam/my_semantic_slam
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-file ~/benchbot/batches/develop/sslam_passive_gt --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     TODO
 
