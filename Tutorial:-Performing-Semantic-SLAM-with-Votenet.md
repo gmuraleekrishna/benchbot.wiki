@@ -25,6 +25,7 @@ Run through the installation and getting started steps from the [BenchBot softwa
     u@pc:~$ benchbot_run --env miniroom:1 --task semantic_slam:passive:ground_truth
     ```
     (remember to use the `-f` flag if you would like to skip the initial check for updates when running the system). At this point, you should see something like the screen below:
+    
     TODO
 
 3. Lastly, confirm your submissions can interact with the simulator by using one of the [examples](https://github.com/roboticvisionorg/benchbot_examples) installed with the software stack (run this script in a separate terminal to `benchbot_run` from above):
@@ -60,7 +61,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     (note: a shebang with an executable script can be used instead of explicitly run the script with `python3`). As shown below, the script exits immediately after printing the string.
 
-2. Now we will add in [BenchBot API](https://github.com/roboticvisionorg/benchbot_api) interaction to drive the robot through some passive mode poses. We will only be editing our script and re-running it with `benchbot_submit`, so leave the `benchbot_run` command from above running. 
+    TODO
+
+2. Now we will add in [BenchBot API](https://github.com/roboticvisionorg/benchbot_api) interaction to drive the robot through some passive mode poses. We will only be editing our script and re-running it with `benchbot_submit`, so leave the `benchbot_run` command from above running in the background. 
 
     Adjust our 'Hello World' script from above to attach to the running BenchBot instance using the API:
     ```python
@@ -73,6 +76,8 @@ Now that we have a working installation of the BenchBot software stack, and have
         print("Welcome to my Semantic SLAM solution!")
     ```
     When run with `benchbot_submit` you will see the `BenchBot()` constructor establishes a connection with all of the requirement BenchBot components, blocking until these connections are successfully established. 
+
+    TODO
 
     Next, adjust the script to run through 5 steps before quitting:
     ```python
@@ -109,6 +114,8 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     Run the script, and watch the robot run through the entire environment. You can even try running it against other environments if you wish by tweaking the `benchbot_run` command.
 
+    TODO
+
 4. We could continue manually building up our control logic for the semantic slam task, or follow the [OpenAI gym style](https://gym.openai.com/), but writing these same loops over and over often becomes repetitive. The BenchBot API includes an `Agent` class for formalising your 'agent' that solves the task, and a `BenchBot.run()` method for executing your agent. So let's refactor the script to use these constructs:
     ```python
     # ~/my_semantic_slam/my_semantic_slam.py
@@ -129,7 +136,9 @@ Now that we have a working installation of the BenchBot software stack, and have
         print("Welcome to my Semantic SLAM solution!")
         BenchBot(agent=MyAgent()).run()
     ```
-    As you can see, once we have an `Agent`, running it over an environment is as simple as a single line! An `Agent` is an abstract class that requires implementations of each of the 3 methods shown above (see what happens if you remove the `save_result` function). Further details on the `Agent` class can be found in the [BenchBot API documentation](https://github.com/roboticvisionorg/benchbot_api). Run the new script to confirm it does exactly the same as above. In the next section, we will use structure provided by our agent to tackle object detection.
+    As you can see, once we have an `Agent`, running it over an environment is as simple as a single line! An `Agent` is an abstract class that requires implementations of each of the 3 methods shown above (see what happens if you remove the `save_result` function). 
+
+    Further details on the `Agent` class can be found in the [BenchBot API documentation](https://github.com/roboticvisionorg/benchbot_api). Run the new script to confirm it does exactly the same as above. In the next section, we will use structure provided by our agent to tackle object detection.
 
 ## Part III: Using [Votenet](https://github.com/facebookresearch/votenet) for Object Detection
 
