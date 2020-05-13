@@ -261,6 +261,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ```python
     # ~/my_semantic_slam/my_semantic_slam.py
 
+    import json
     ...
     class MyAgent(Agent):
         ...
@@ -290,9 +291,11 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
 ## Part V: Comprehensively Evaluating Performance with BenchBot Power Tools
 
-At this point, we have a solution to the semantic SLAM task, that uses passive robot actuation and ground-truth localisation. We can run it on different environments as we please, gather results for each of these environments, then run `benchbot_eval` with all of these results to produce a summary score. 
+At this point, we have a solution to the semantic SLAM task using passive robot actuation and ground-truth localisation. It can run on different environments as we please, gather results for each of these environments, then `benchbot_eval` can be used with all of these results to produce a summary score. 
 
-This involves a lot of monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, and this is no exception. We can use a single script, `benchbot_batch`, to do all of the above in one step. If you are still running `benchbot_run`, please make sure to kill it at this point with CTRL^c. To automatically run our semantic SLAM solution over two environments, then score the results on completion:
+This involves many monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, and this is no exception. We can use a single script, `benchbot_batch`, to do all of the above in one step. 
+
+If you are still running `benchbot_run`, please make sure to kill it at this point with CTRL^C. To automatically run our semantic SLAM solution over two environments, then score the results on completion:
 ```
 u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
 ```
@@ -313,4 +316,4 @@ The `benchbot_batch` script includes a number of options for customising the aut
 
 That's it; congratulations on making it to the end of our BenchBot tutorial! We have created a solution to the Semantic SLAM problem from scratch, and evaluated its performance over a range of 3D simulated environments. 
 
-We achieved an overall OMQ score of 0.127 (only *12% of what's possible*) when run with environments `miniroom:1,minirooom:3,house:1,house:5`, but there are plenty of ways to do better (different detectors, detector tuning, smarter map creation algorithms, etc.). And that's not even including novel research in the Scene Understanding research space. We are excited to see what breakthroughs you can achieve using BenchBot as your aid!
+We achieved an overall OMQ score of 0.127 when run with environments `miniroom:1`, `minirooom:3`, `house:1`, & `house:5`, but that is only *12% of what's possible*. There are plenty of ways to do better including trying different detectors, adjusting detector tuning, using smarter map creation algorithms, etc. And that's not even including novel research in the Scene Understanding research space. We are excited to see what breakthroughs you can achieve using BenchBot as your aid!
