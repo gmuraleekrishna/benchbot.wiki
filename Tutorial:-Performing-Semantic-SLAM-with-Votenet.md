@@ -225,6 +225,14 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ...
     from votenet_benchbot import votenet_build, votenet_detection, votenet_nms  # new import!
 
+    CLASS_LIST = [
+        'bottle', 'cup', 'knife', 'bowl', 'wine glass', 'fork', 'spoon', 'banana',
+        'apple', 'orange', 'cake', 'potted plant', 'mouse', 'keyboard', 'laptop',
+        'cell phone', 'book', 'clock', 'chair', 'table', 'couch', 'bed', 'toilet',
+        'tv', 'microwave', 'toaster', 'refrigerator', 'oven', 'sink', 'person',
+        'background'
+    ]
+
     class MyAgent(Agent):
         def __init__(self):
             self._votenet = votenet_build()
@@ -241,10 +249,11 @@ Now we have a robot that can drive through an environment trajectory, and detect
             return 'move_next', {}
 
         def save_result(self, filename, empty_results, empty_object_fn):
-            votenet_nms(self._raw_results, self._votenet)
-            pass  # No results to save yet
+            votenet_nms(self._raw_results, self._votenet, CLASS_LIST)
+            pass  # No results in a format to save yet
     ...
     ```
+    The `votenet_nms()` function needs a `CLASS_LIST` to create a probability distribution for the chosen label. We use the `CLASS_LIST` associated with the BenchBot evaluator, described [here](https://github.com/roboticvisionorg/benchbot_eval#the-results-format).
 
 2. Now that we are creating some results, we need to save them. The `save_result()` function of your `Agent` provides a number of arguments to make saving results easy. The first is the `filename` to save your results. If you save your results at this location, a number of tools in the BenchBot software stack can automate evaluation, renaming, zipping, etc. (as we will see in the next step). The next we will use is `empty_results` which is a results dictionary already pre-populated with everything required in a results file except for your object-based semantic map. All you need to do is add your objects list to the `'objects'` field, and write the dict at the requested location.
 
@@ -256,7 +265,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
     class MyAgent(Agent):
         ...
         def save_result(self, filename, empty_results, empty_object_fn):
-            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet)
+            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet, CLASS_LIST)
             with open(filename, 'w') as f:
                 json.dump(empty_results, f)
     ...
