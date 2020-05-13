@@ -255,7 +255,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ```
     The `votenet_nms()` function needs a `CLASS_LIST` to create a probability distribution for the chosen label. We use the `CLASS_LIST` associated with the BenchBot evaluator, described [here](https://github.com/roboticvisionorg/benchbot_eval#the-results-format).
 
-2. Now that we are creating some results, we need to save them. The `save_result()` function of your `Agent` provides a number of arguments to make saving results easy. The first is the `filename` to save your results. If you save your results at this location, a number of tools in the BenchBot software stack can automate evaluation, renaming, zipping, etc. (as we will see in the next step). The next we will use is `empty_results` which is a results dictionary already pre-populated with everything required in a results file except for your object-based semantic map. All you need to do is add your objects list to the `'objects'` field, and write the dict at the requested location.
+2. Now we need to save the results created by `votenet_nms()`. The `save_result()` function of your `Agent` provides a number of arguments to make saving results easy. The first is the `filename` to save your results. If you save your results at this location, a number of tools in the BenchBot software stack can automate evaluation, renaming, zipping, etc. (as we will see in the next step). The next argument we will use is `empty_results` which is a results dictionary already pre-populated with everything required in a results file except for your object-based semantic map. All you need to do is add your objects list to the `'objects'` field, and write the dict at the requested location.
 
     Adjust the `save_result()` method in your agent to do these two things:
     ```python
@@ -276,7 +276,9 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ```
     Further details on the evaluation scoring system can be found in the [benchbot_eval README](https://github.com/roboticvisionorg/benchbot_eval).
 
-3. Manually evaluating your results after every submission quickly becomes tiresome, especially when rapidly developing your algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
+    TODO
+
+3. Manually evaluating results after every submission quickly becomes tiresome, especially when rapidly developing an algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
     ```
     u@pc:~$ benchbot_submit --evalute-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
@@ -284,7 +286,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ```
     u@pc:~$ benchbot_submit --evalute-results --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
-    Note: these commands rely on you saving your results at the location provided by `filename`. The commands won't work if you save elsewhere as they have no way of knowing where the results were saved.
+    Note: these commands rely on you saving your results at the location provided by `filename` in the `save_result()` function. The commands won't work if you save elsewhere as they have no way of knowing where the results were saved.
 
 ## Part V: Comprehensively Evaluating Performance with BenchBot Power Tools
 
