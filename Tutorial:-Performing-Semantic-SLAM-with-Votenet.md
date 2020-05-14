@@ -10,6 +10,14 @@ At the end, your solution will be able to produce an object-based semantic map (
 
 The completed solution is available as the "semantic_slam_attempt" example in [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples).
 
+The tutorial is split into six parts:
+- [Part I: Setting up your environment](#part-i-setting-up-your-environment)
+- [Part II: Creating a new Semantic SLAM Solution](#part-ii-creating-a-new-semantic-slam-solution)
+- [Part III: Using Votenet for Object Detection](#part-iii-using-votenet-for-object-detection)
+- [Part IV: Creating an Object-based Semantic Map from Detections](#part-iv-creating-an-object-based-semantic-map-from-detections)
+- [Part V: Comprehensively Evaluating Performance with BenchBot Power Tools](#part-v-comprehensively-evaluating-performance-with-benchbot-power-tools)
+- [Part VI: ... over to you!](#part-vi--over-to-you)
+
 ## Part I: Setting up your Environment
 
 Run through the installation and getting started steps from the [BenchBot software stack README](https://github.com/RoboticVisionOrg/benchbot). The important milestones in the process are highlighted below:
