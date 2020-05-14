@@ -4,7 +4,9 @@ In this tutorial, we will create a solution for Semantic SLAM that uses passive 
 
 At the end, your solution will be able to produce an object-based semantic map (like the one shown below) for any environment available in the BenchBot software stack.
 
-![Sample object-based semantic map](./res_tutorial/objmap_semantic_slam.png)
+<p align="center">
+  <img src="./res_tutorial/objmap_semantic_slam.png" alt="Sample object-based semantic map">
+</p>
 
 The completed solution is available as the "semantic_slam_attempt" example in [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples).
 
@@ -26,7 +28,9 @@ Run through the installation and getting started steps from the [BenchBot softwa
     ```
     (remember to use the `-f` flag if you would like to skip the initial check for updates when running the system). At this point, you should see something like the screen below:
 
-    ![Starting miniroom:1 with benchbot_run](./res_tutorial/i_benchbot_run.png)
+    <p align="center">
+      <img src="./res_tutorial/i_benchbot_run.png" alt="Starting miniroom:1 with benchbot_run">
+    </p>
 
 3. Lastly, confirm your submissions can interact with the simulator by using one of the [examples](https://github.com/roboticvisionorg/benchbot_examples) installed with the software stack (run this script in a separate terminal to `benchbot_run` from above):
     ```
@@ -34,7 +38,9 @@ Run through the installation and getting started steps from the [BenchBot softwa
     ```
     This simple example steps the robot through each pose in the trajectory provided by passive mode, and exits once the trajectory is complete as shown below:
 
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/i_benchbot_submit_short.gif" alt="Running the hello_passive example with benchbot_submit">
+    </p>
 
 ## Part II: Creating a new Semantic SLAM Solution
 
@@ -61,7 +67,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     (note: a shebang with an executable script can be used instead of explicitly run the script with `python3`). As shown below, the script exits immediately after printing the string.
 
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/ii_hello_world_short.gif" alt="Hello world with BenchBot">
+    </p>
 
 2. Now we will add in [BenchBot API](https://github.com/roboticvisionorg/benchbot_api) interaction to drive the robot through some passive mode poses. We will only be editing our script and re-running it with `benchbot_submit`, so leave the `benchbot_run` command from above running in the background. 
 
@@ -77,7 +85,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     When run with `benchbot_submit` you will see the `BenchBot()` constructor establishes a connection with all of the requirement BenchBot components, blocking until these connections are successfully established. 
 
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/ii_hello_benchbot_short.gif" alt="Hello benchbot with BenchBot">
+    </p>
 
     Next, adjust the script to run through 5 steps before quitting:
     ```python
@@ -95,7 +105,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     You will notice if you run the example above multiple times, the simulator resets each time a connection is established. The simulator always start from the same initial state, ensuring consistency between trials. 
 
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/ii_for_loop_short.gif" alt="Using a for loop to control BenchBot">
+    </p>
 
 3. We will next use the `result` returned by the `BenchBot.step()` function to drive the robot through every pose in the trajectory, exiting when done. The `result` (described [here](https://github.com/RoboticVisionOrg/benchbot_api#using-the-api-to-communicate-with-a-robot)) can either be `SUCCESS`, `FINISHED`, or `COLLISION`. Adjust the script to perform `'move_next'` steps while the result is `SUCCESS`:
     ```python
@@ -114,7 +126,9 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     Run the script, and watch the robot run through the entire environment. You can even try running it against other environments if you wish by tweaking the `benchbot_run` command.
 
-    ![Controlling our solution with a while loop](./res_tutorial/ii_while_loop.png)
+    <p align="center">
+      <img src="./res_tutorial/ii_while_loop.png" alt="Controlling our solution with a while loop">
+    </p>
 
 4. We could continue manually building up our control logic for the semantic slam task, or follow the [OpenAI gym style](https://gym.openai.com/), but writing these same loops over and over often becomes repetitive. The BenchBot API includes an `Agent` class for formalising your 'agent' that solves the task, and a `BenchBot.run()` method for executing your agent. So let's refactor the script to use these constructs:
     ```python
@@ -210,7 +224,9 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     ```
     Run the new script, and watch your agent print out the objects it detects (note: the detector internally will report more objects than received, as the detections are filtered to match our class list). All this is achieved simply from adding "some" helper functions and a couple of lines to our agent! 
 
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/iii_detecting_objects_short.gif" alt="Using Votenet to detect objects in BenchBot images">
+    </p>
 
 ## Part IV: Creating an Object-based Semantic Map from Detections
 
@@ -277,7 +293,9 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ```
     Further details on the evaluation scoring system can be found in the [benchbot_eval README](https://github.com/roboticvisionorg/benchbot_eval).
 
-    ![Output of the BenchBot evaluator](./res_tutorial/iv_eval.png)
+    <p align="center">
+      <img src="./res_tutorial/iv_eval.png" alt="Output of the BenchBot evaluator">
+    </p>
 
 3. Manually evaluating results after every submission quickly becomes tiresome, especially when rapidly developing an algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
     ```
@@ -310,7 +328,9 @@ The `benchbot_batch` script includes a number of options for customising the aut
     ```
     u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-file ~/benchbot/batches/develop/sslam_passive_gt --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
-    TODO
+    <p align="center">
+      <img src="./res_tutorial/v_benchbot_batch_short.gif" alt="Using the autonomous powers of benchbot_batch">
+    </p>
 
 ## Part VI: ... over to you!
 
