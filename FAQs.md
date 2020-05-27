@@ -8,7 +8,7 @@ The majority of BenchBot (~100GB) consists of Docker image layers. Individual do
 u@pc:~$ sudo systemctl stop docker                                                      
 u@pc:~$ sudo mv /var/lib/docker <NEW_LOCATION>                                         
 u@pc:~$ sudo ln -sv <NEW_LOCATION> /var/lib/docker                                     
-u@pc:~$ sudo systemctl start docker'  
+u@pc:~$ sudo systemctl start docker
 ```
 
 (Note: the installer will offer to automatically run these commands for you if you don't have enough space at install time)
