@@ -88,7 +88,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     from benchbot_api import BenchBot
     
     if __name__ == '__main__':
-        b = BenchBot();
+        b = BenchBot()
         print("Welcome to my Semantic SLAM solution!")
     ```
     When run with `benchbot_submit` you will see the `BenchBot()` constructor establishes a connection with all of the requirement BenchBot components, blocking until these connections are successfully established. 
@@ -104,7 +104,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     from benchbot_api import BenchBot
     
     if __name__ == '__main__':
-        b = BenchBot();
+        b = BenchBot()
         print("Welcome to my Semantic SLAM solution!")
 
         for i in range(0,5):
@@ -124,7 +124,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     from benchbot_api import ActionResult, BenchBot
     
     if __name__ == '__main__':
-        b = BenchBot();
+        b = BenchBot()
         print("Welcome to my Semantic SLAM solution!")
 
         result = ActionResult.SUCCESS
@@ -166,7 +166,7 @@ Now that we have a working installation of the BenchBot software stack, and have
 
 Votenet is a detector produced by the Facebook research group which produces 3D object detections from point clouds. In this section of the tutorial we will use Votenet to detect objects directly in the observations provided by the BenchBot API.
 
-1. Install Votenet on your system (the latest instructions can be found [here](https://github.com/facebookresearch/votenet#installation)). Start by cloning the repository:
+1. Follow the steps below to install Votenet on your system (we install it simply in the `$HOME` directory, but you are free to install it elsewhere if required). The latest official installation instructions can be found [here](https://github.com/facebookresearch/votenet#installation). Start by cloning the repository:
     ```
     u@pc:~$ git clone https://github.com/facebookresearch/votenet && cd votenet
     ```
@@ -181,7 +181,6 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     Install Votenet dependencies:
     ```
     u@pc:~$ pip3 install matplotlib opencv-python plyfile 'trimesh>=2.35.39,<2.35.40' 'networkx>=2.2,<2.3'
-
     ```
     Download a pre-trained model, and extract to `./demo_files`
     ```
@@ -199,7 +198,9 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
     # ~/my_semantic_slam/votenet_benchbot.py
     
     ...
-    ROOT_DIR = os.path.expanduser('~/votenet')  # Edit this line!
+    # ROOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'votenet')
+    # Replace the line above with the following line:
+    ROOT_DIR = os.path.expanduser('~/votenet')
     ...
     ```
 
@@ -274,7 +275,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
         def save_result(self, filename, empty_results, empty_object_fn):
             votenet_nms(self._raw_results, self._votenet, CLASS_LIST)
-            pass  # No results in a format to save yet
+            # TODO we will handle actually saving the results later
     ...
     ```
     The `votenet_nms()` function needs a `CLASS_LIST` to create a probability distribution for the chosen label. We use the `CLASS_LIST` associated with the BenchBot evaluator, described [here](https://github.com/roboticvisionorg/benchbot_eval#the-results-format).
