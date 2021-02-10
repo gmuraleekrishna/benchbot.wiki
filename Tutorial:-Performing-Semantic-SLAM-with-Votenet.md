@@ -327,7 +327,7 @@ The `benchbot_batch` script includes a number of options for customising the aut
     ```
 - Using a pre-defined environment batch, like those in the [batches_isaac add-on](https://github.com/benchbot-addons/batches_isaac) to produce a summary of our examples performance:
     ```
-    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-batch develop_1 --score-results omq --native python3 ~/my_semantic_slam/my_semantic_slam.py
+    u@pc:~$ benchbot_batch --robot carter --task semantic_slam:passive:ground_truth --envs-batch develop_1 --score-results omq --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     <p align="center">
       <img src="./res_tutorial/v_benchbot_batch_short.gif" alt="Using the autonomous powers of benchbot_batch">
