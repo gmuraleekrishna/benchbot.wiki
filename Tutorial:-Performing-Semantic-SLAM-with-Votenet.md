@@ -68,7 +68,7 @@ Now that we have a working installation of the BenchBot software stack, and have
     ```
     Miniroom is a small environment, good for quick testing while developing. Execute the following two commands in their own terminal to run the 'Hello World' script against this environment:
     ```
-    u@pc:~$ benchbot_run --env miniroom:1 --task semantic_slam:passive:ground_truth
+    u@pc:~$ benchbot_run --robot carter --env miniroom:1 --task semantic_slam:passive:ground_truth
     ```
     ```
     u@pc:~$ benchbot_submit --native python3 ~/my_semantic_slam/my_semantic_slam.py
@@ -151,7 +151,7 @@ Now that we have a working installation of the BenchBot software stack, and have
         def pick_action(self, observations, action_list):
             return 'move_next', {}
 
-        def save_result(self, filename, empty_results, empty_object_fn):
+        def save_result(self, filename, empty_results, results_format_fns):
             pass  # No results to save yet
     
     if __name__ == '__main__':
@@ -224,7 +224,7 @@ Votenet is a detector produced by the Facebook research group which produces 3D 
                   (len(results), ",".join(r['class'] for r in results)))
             return 'move_next', {}
 
-        def save_result(self, filename, empty_results, empty_object_fn):
+        def save_result(self, filename, empty_results, results_formant_fns):
             pass  # No results to save yet
     
     if __name__ == '__main__':
@@ -250,14 +250,6 @@ Now we have a robot that can drive through an environment trajectory, and detect
     ...
     from votenet_benchbot import votenet_build, votenet_detection, votenet_nms  # new import!
 
-    CLASS_LIST = [
-        'bottle', 'cup', 'knife', 'bowl', 'wine glass', 'fork', 'spoon', 'banana',
-        'apple', 'orange', 'cake', 'potted plant', 'mouse', 'keyboard', 'laptop',
-        'cell phone', 'book', 'clock', 'chair', 'table', 'couch', 'bed', 'toilet',
-        'tv', 'microwave', 'toaster', 'refrigerator', 'oven', 'sink', 'person',
-        'background'
-    ]
-
     class MyAgent(Agent):
         def __init__(self):
             self._votenet = votenet_build()
@@ -273,12 +265,12 @@ Now we have a robot that can drive through an environment trajectory, and detect
             self._raw_results.append(results)
             return 'move_next', {}
 
-        def save_result(self, filename, empty_results, empty_object_fn):
-            votenet_nms(self._raw_results, self._votenet, CLASS_LIST)
+        def save_result(self, filename, empty_results, results_format_fns):
+            votenet_nms(self._raw_results, self._votenet, empty_results['results']['class_list'])
             # TODO we will handle actually saving the results later
     ...
     ```
-    The `votenet_nms()` function needs a `CLASS_LIST` to create a probability distribution for the chosen label. We use the `CLASS_LIST` associated with the BenchBot evaluator, described [here](https://github.com/roboticvisionorg/benchbot_eval#the-results-format).
+    The `votenet_nms()` function needs a class list to create a probability distribution for the chosen label. We use the default class list created with our empty results, described [here](https://github.com/benchbot-addons/formats_object_map/blob/master/formats/object_map.py).
 
 2. Now we need to save the results created by `votenet_nms()`. The `save_result()` function of your `Agent` provides a number of arguments to make saving results easy. The first is the `filename` to save your results. If you save your results at this location, a number of tools in the BenchBot software stack can automate evaluation, renaming, zipping, etc. (as we will see in the next step). The next argument we will use is `empty_results` which is a results dictionary already pre-populated with everything required in a results file except for your object-based semantic map. All you need to do is add your objects list to the `'objects'` field, and write the dict at the requested location.
 
@@ -291,16 +283,16 @@ Now we have a robot that can drive through an environment trajectory, and detect
     class MyAgent(Agent):
         ...
         def save_result(self, filename, empty_results, empty_object_fn):
-            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet, CLASS_LIST)
+            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet, empty_results['results']['class_list'])
             with open(filename, 'w') as f:
                 json.dump(empty_results, f)
     ...
     ```
-    Run your script, and it should go through the trajectory as it did at the end of the previous, but there will be a new results file saved at `/tmp/benchbot_result` (the value of `filename` provided to in the `save_result()` function). To see how your algorithm performed, evaluate the results using the `benchbot_eval` script:
+    Run your script, and it should go through the trajectory as it did at the end of the previous, but there will be a new results file saved at `/tmp/benchbot_result` (the value of `filename` provided to in the `save_result()` function). To see how your algorithm performed, evaluate the results using the [OMQ evaluation method](https://github.com/benchbot-addons/eval_omq) through the `benchbot_eval` script:
     ```
-    u@pc:~$ benchbot_eval /tmp/benchbot_result
+    u@pc:~$ benchbot_eval --method omq /tmp/benchbot_result
     ```
-    Further details on the evaluation scoring system can be found in the [benchbot_eval README](https://github.com/roboticvisionorg/benchbot_eval).
+    Further details on the evaluation scoring system can be found in the [eval_omq add-on README](https://github.com/benchbot-addons/eval_omq).
 
     <p align="center">
       <img src="./res_tutorial/iv_eval.png" alt="Output of the BenchBot evaluator">
@@ -308,34 +300,34 @@ Now we have a robot that can drive through an environment trajectory, and detect
 
 3. Manually evaluating results after every submission quickly becomes tiresome, especially when rapidly developing an algorithm with iterative improvements. The BenchBot software stack has inbuilt tools to automatically evaluate the results of a submission:
     ```
-    u@pc:~$ benchbot_submit --evalute-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
+    u@pc:~$ benchbot_submit --evalute-results omq --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     You can also easily save a copy of your results at a more convenient location:
     ```
-    u@pc:~$ benchbot_submit --evalute-results --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam.py
+    u@pc:~$ benchbot_submit --evalute-results omq --results-location ~/my_semantic_slam/results.json --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     Note: these commands rely on you saving your results at the location provided by `filename` in the `save_result()` function. The commands won't work if you save elsewhere as they have no way of knowing where the results were saved.
 
 ## Part V: Comprehensively Evaluating Performance with BenchBot Power Tools
 
-At this point, we have a solution to the semantic SLAM task using passive robot actuation and ground-truth localisation. It can run on different environments as we please, gather results for each of these environments, then `benchbot_eval` can be used with all of these results to produce a summary score. 
+At this point, we have a solution to the semantic SLAM task using passive robot actuation and ground-truth localisation. It can run on any environments we choose, gather results for each of these environments, then `benchbot_eval` can be used with all of these results to produce a summary score. 
 
-This involves many monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, and this is no exception. We can use a single script, `benchbot_batch`, to do all of the above in one step. 
+This involves many monotonous manual steps, with potential for human error to creep into the process. BenchBot is all about taking the pain out of the process, including here. We can use a single script, `benchbot_batch`, to do all of the above in one step. 
 
 If you are still running `benchbot_run`, please make sure to kill it at this point with CTRL^C. To automatically run our semantic SLAM solution over two environments, then score the results on completion:
 ```
-u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
+u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --robot carter --envs miniroom:1,miniroom:5 --score-results omq --native python3 ~/my_semantic_slam/my_semantic_slam.py
 ```
 
 The `benchbot_batch` script includes a number of options for customising the automated run, which can be viewed with `benchbot_batch --help`. We finish with another couple of examples of using `benchbot_batch` to explore the performance of your algorithm:
 
 - Naming your results with the 'my_semantic_slam' prefix, and saving a ZIP archive containing all results:
     ```
-    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs miniroom:1,miniroom:5 --prefix my_semantic_slam --zip --native python3 ~/my_semantic_slam/my_semantic_slam.py
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --robot carter --envs miniroom:1,miniroom:5 --prefix my_semantic_slam --zip --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
-- Using a pre-defined environment batch from [benchbot_batches](https://github.com/roboticvisionorg/benchbot_batches) to produce a summary of our examples performance:
+- Using a pre-defined environment batch, like those in the [batches_isaac add-on](https://github.com/benchbot-addons/batches_isaac) to produce a summary of our examples performance:
     ```
-    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-file ~/benchbot/batches/develop/sslam_passive_gt --score-results --native python3 ~/my_semantic_slam/my_semantic_slam.py
+    u@pc:~$ benchbot_batch --task semantic_slam:passive:ground_truth --envs-batch develop_1 --score-results omq --native python3 ~/my_semantic_slam/my_semantic_slam.py
     ```
     <p align="center">
       <img src="./res_tutorial/v_benchbot_batch_short.gif" alt="Using the autonomous powers of benchbot_batch">
@@ -345,4 +337,4 @@ The `benchbot_batch` script includes a number of options for customising the aut
 
 That's it; congratulations on making it to the end of our BenchBot tutorial! We have created a solution to the Semantic SLAM problem from scratch, and evaluated its performance over a range of 3D simulated environments. 
 
-We achieved an overall OMQ score of ~0.13 when run with environments `miniroom:1`, `minirooom:3`, `house:1`, & `house:5`, but that is only *13% of what's possible*. There are plenty of ways to do better including trying different detectors, adjusting detector tuning, using smarter map creation algorithms, etc. And that's not even including novel research in the Scene Understanding research space. We are excited to see what breakthroughs you can achieve using BenchBot as your aid!
+We achieved an overall OMQ score of ~0.13 when run with environments `miniroom:1`, `minirooom:3`, `house:1`, & `house:3`, but that is only *13% of what's possible*. There are plenty of ways to do better including trying different detectors, adjusting detector tuning, using smarter map creation algorithms, etc. And that's not even including novel research in the Scene Understanding research space. We are excited to see what breakthroughs you can achieve using BenchBot as your aid!
