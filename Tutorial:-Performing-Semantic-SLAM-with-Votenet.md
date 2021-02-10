@@ -30,9 +30,9 @@ Run through the installation and getting started steps from the [BenchBot softwa
     ```
     The script will detect any known invalid system configurations, and interactively offer to fix detected issues. The installer is idempotent, meaning that you can run it again at any time to complete an unfinished installation, verify the integrity of a current installation, or update an existing installation. Please [open an issue](https://github.com/RoboticVisionOrg/benchbot/issues) if you encounter any issues during installation.
 
-2. Verify success of the installation by running the first scene of the `miniroom` environment with the task settings we will be using for this tutorial:
+2. Verify success of the installation by running the `carter` robot in the first scene of the `miniroom` environment, with the task settings we will be using for this tutorial:
     ```
-    u@pc:~$ benchbot_run --env miniroom:1 --task semantic_slam:passive:ground_truth
+    u@pc:~$ benchbot_run --robot carter --env miniroom:1 --task semantic_slam:passive:ground_truth
     ```
     (remember to use the `-f` flag if you would like to skip the initial check for updates when running the system). At this point, you should see something like the screen below:
 
@@ -40,9 +40,9 @@ Run through the installation and getting started steps from the [BenchBot softwa
       <img src="./res_tutorial/i_benchbot_run.png" alt="Starting miniroom:1 with benchbot_run">
     </p>
 
-3. Lastly, confirm your submissions can interact with the simulator by using one of the [examples](https://github.com/roboticvisionorg/benchbot_examples) installed with the software stack (run this script in a separate terminal to `benchbot_run` from above):
+3. Lastly, confirm your submissions can interact with the simulator by using one of the [examples](https://github.com/benchbot-addons/exampls_base) installed with the software stack (run this script in a separate terminal to `benchbot_run` from above):
     ```
-    u@pc:~$ benchbot_submit --native benchbot/examples/hello_passive/hello_passive
+    u@pc:~$ benchbot_submit --native --example hello_passive
     ```
     This simple example steps the robot through each pose in the trajectory provided by passive mode, and exits once the trajectory is complete as shown below:
 
