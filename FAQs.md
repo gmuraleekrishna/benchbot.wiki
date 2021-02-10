@@ -1,0 +1,26 @@
+## I don't have enough space on my root drive (`/`) / I want to install BenchBot on a different drive.
+
+All software installed on the host cannot easily be moved, but that does not take up much space. 
+
+The majority of BenchBot (~100GB) consists of Docker image layers. Individual docker layers can't easily be moved to a separate drive, but where Dockers stores **all of its layers** can be changed relatively easily. Run the following commands to stop any currently running Docker service, move **all** existing Docker images to a new location, add a symlink on root to the new location, & restart the Docker service:
+
+```
+u@pc:~$ sudo systemctl stop docker                                                      
+u@pc:~$ sudo mv /var/lib/docker <NEW_LOCATION>                                         
+u@pc:~$ sudo ln -sv <NEW_LOCATION> /var/lib/docker                                     
+u@pc:~$ sudo systemctl start docker
+```
+
+(Note: the installer will offer to automatically run these commands for you if you don't have enough space at install time)
+
+## Installation fails with an error "[Errno 13] Permission denied: '...' Consider using the  \`--user\` option or check the permissions."
+
+Pip on your system is not currently configured to work without root permissions. The BenchBot installer does not run `pip install` commands as the root user, & should not need to.
+
+Please update your system to allow use of pip without requiring root. A simple solution is to create a virtual environment that is sourced in your `.bashrc`:
+
+```
+u@pc:~$ python3 -m venv --system-site-packages myvenv
+u@pc:~$ echo "source $(pwd)/myvenv/bin/activate" >> ~/.bashrc
+```
+
