@@ -8,7 +8,7 @@ At the end, your solution will be able to produce an object-based semantic map (
   <img src="./res_tutorial/objmap_semantic_slam.png" alt="Sample object-based semantic map">
 </p>
 
-The completed solution is available as the "semantic_slam_attempt" example in [BenchBot examples](https://github.com/roboticvisionorg/benchbot_examples).
+The completed solution is available as the "semantic_slam_attempt" example available in the [SSU examples add-on](https://github.com/benchbot-addons/examples_ssu).
 
 The tutorial is split into six parts:
 - [Part I: Setting up your environment](#part-i-setting-up-your-environment)
