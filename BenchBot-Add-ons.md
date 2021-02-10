@@ -1,1 +1,0 @@
-Add-ons are coming soon to BenchBot! They will allow you to easily add your own robots, environments, tasks, ground truths, and evaluation methods to BenchBot. These will be a significant step towards evaluating all types of novel robotics research with BenchBot.
