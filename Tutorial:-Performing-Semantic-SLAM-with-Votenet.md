@@ -283,7 +283,7 @@ Now we have a robot that can drive through an environment trajectory, and detect
     class MyAgent(Agent):
         ...
         def save_result(self, filename, empty_results, empty_object_fn):
-            empty_results['objects'] = votenet_nms(self._raw_results, self._votenet, empty_results['results']['class_list'])
+            empty_results['results']['objects'] = votenet_nms(self._raw_results, self._votenet, empty_results['results']['class_list'])
             with open(filename, 'w') as f:
                 json.dump(empty_results, f)
     ...
